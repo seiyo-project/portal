@@ -1,0 +1,129 @@
+{
+  "name": "乗り鉄フェス",
+  "enabled": true,
+  "_説明": "enabled を true にして、period に開催日時を書くと開催されます。書き方は advancements/README.md の「イベント (乗り鉄フェスなど)」",
+  "period": {
+    "from": "2026-12-05",
+    "days": 1
+  },
+  "filter": {},
+  "minAlightKm": 0.3,
+  "divisions": [
+    {
+      "name": "乗車距離部門",
+      "metric": "km",
+      "tiers": [
+        {
+          "min": 1,
+          "reward": {
+            "coins": 3
+          }
+        },
+        {
+          "min": 51,
+          "reward": {
+            "coins": 5
+          }
+        },
+        {
+          "min": 101,
+          "reward": {
+            "coins": 10,
+            "gold": 1
+          }
+        },
+        {
+          "min": 201,
+          "reward": {
+            "coins": 15,
+            "gold": 2
+          }
+        },
+        {
+          "min": 301,
+          "reward": {
+            "coins": 20,
+            "gold": 4
+          }
+        },
+        {
+          "min": 501,
+          "reward": {
+            "coins": 30,
+            "rainbow": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "駅降車部門",
+      "metric": "alight",
+      "tiers": [
+        {
+          "min": 1,
+          "reward": {
+            "coins": 3
+          }
+        },
+        {
+          "min": 31,
+          "reward": {
+            "coins": 5
+          }
+        },
+        {
+          "min": 101,
+          "reward": {
+            "coins": 10,
+            "gold": 1
+          }
+        },
+        {
+          "min": 201,
+          "reward": {
+            "coins": 15,
+            "gold": 2
+          }
+        }
+      ]
+    }
+  ],
+  "ranking": {
+    "name": "順位部門",
+    "weights": {
+      "km": 1,
+      "alight": 1
+    },
+    "ranks": [
+      {
+        "rank": 1,
+        "reward": {
+          "gold": 5
+        }
+      },
+      {
+        "rank": 2,
+        "reward": {
+          "gold": 3
+        }
+      }
+    ],
+    "participation": {
+      "gold": 1
+    }
+  },
+  "festivalPlay": {
+    "xpPerKm": 10,
+    "levelBaseXp": 10,
+    "xpIncreasePerLevel": 2,
+    "eventTitleChancePercent": 25,
+    "eventTitles": ["festival_night_train", "festival_starry_pass","galaxy_express","seiyo_yozora","nightliner"],
+    "stoneWaitSeconds": 30,
+    "stoneWeights": {
+      "common": 80,
+      "uncommon": 12,
+      "rare": 5,
+      "epic": 3
+    }
+  }
+}
