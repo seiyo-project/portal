@@ -535,6 +535,34 @@ nav.menu{gap:2px}nav.menu a{padding:6px 10px}
 .rare{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--line-strong);width:fit-content}
 .rare[data-r="レジェンダリー"]{color:#ffe9a8;border-color:#ffe9a8}
 .rare[data-r="ミシック"]{color:#c9a8ff;border-color:#c9a8ff}
+/* ===== AIチャット ===== */
+.chat-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:99px;border:1px solid var(--cream);background:var(--cream);color:#1a1530;font:700 14px var(--font-jp);cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.chat-fab[hidden]{display:none}
+.chat-fab svg{width:18px;height:18px}
+.totop{bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 62px)}
+.chat{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40;width:min(400px,calc(100vw - 24px));height:min(640px,calc(100dvh - 32px));display:flex;flex-direction:column;border:1px solid var(--line-strong);border-radius:18px;background:rgba(21,16,38,.97);box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
+.chat[hidden]{display:none}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-head b{color:var(--cream-hi);display:block}
+.chat-head small{color:var(--faint);font-size:12px}
+.chat-acts{display:flex;gap:6px}
+.chat-acts button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;color:var(--cream-hi);cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1}
+.chat-acts button:hover{background:var(--surface-hi)}
+.chat-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.cm{max-width:92%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.cm.u{align-self:flex-end;background:var(--cream);color:#1a1530;border-bottom-right-radius:4px}
+.cm.a{align-self:flex-start;background:var(--surface-hi);color:var(--ink);border-bottom-left-radius:4px}
+.cm.err{color:var(--bad)}
+.cm .leg{display:grid;gap:1px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18)}
+.cm .leg span{color:var(--muted);font-size:13px}
+.cm small{display:block;margin-top:10px;color:var(--faint);font-size:12px;line-height:1.6}
+.cm a{color:var(--cream)}
+.chat-sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.chat-sugg[hidden]{display:none}
+.chat-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid var(--line-strong);border-radius:99px;color:var(--ink);padding:9px 14px;font:inherit;font-size:16px}
+.chat-note{margin:0;padding:0 14px 10px;font-size:11px;line-height:1.6;color:var(--faint)}
+@media (max-width:600px){.chat{inset:0;width:auto;height:auto;border-radius:0}.chat-fab span{display:none}.chat-fab{padding:13px}}
 @media (max-width:760px){.rk-grid,.quiz-choices{grid-template-columns:minmax(0,1fr)}.title-row{grid-template-columns:minmax(0,1fr);gap:4px}}
 
 </style>
@@ -865,6 +893,15 @@ nav.menu{gap:2px}nav.menu a{padding:6px 10px}
   <div class="shint"><span>↑↓ で選択</span><span>Enter で開く</span><span>/ または Ctrl+K でいつでも検索</span></div>
 </dialog>
 <dialog class="dlg lb" id="lb" aria-label="写真"><button class="x" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="lb-img" id="lbImg" role="img"></div><div class="lb-cap" id="lbCap"></div></dialog>
+<button class="chat-fab" id="chatFab" type="button" aria-haspopup="dialog" aria-controls="chat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>AIに聞く</span></button>
+<div class="chat" id="chat" role="dialog" aria-label="星陽AIガイド" hidden>
+  <div class="chat-head"><div><b>星陽AIガイド</b><small>サイトのデータをもとに答えます</small></div>
+    <div class="chat-acts"><button id="chatNew" type="button" aria-label="会話を最初からやり直す">↺</button><button id="chatClose" type="button" aria-label="閉じる">✕</button></div></div>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-sugg" id="chatSugg"></div>
+  <form class="chat-form" id="chatForm"><input id="chatQ" maxlength="200" autocomplete="off" placeholder="例: 白木から舞が丘までの運賃は?" aria-label="質問"><button class="btn primary sm" type="submit">送信</button></form>
+  <p class="chat-note">AIは間違えることがあります。質問と関連する資料は Google の Gemini に送られるため、個人情報は入力しないでください。</p>
+</div>
 <button class="totop" id="toTop" type="button" aria-label="ページの先頭へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <footer>
@@ -1637,6 +1674,274 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       .sort((a, b) => b.ver.localeCompare(a.ver, 'en', { numeric: true }));
     if (found[0]) { store.set(KEY, found[0]); show(found[0]); }
   } catch (_) { /* 同上 */ }
+})();
+
+/* ---- AIチャット(Geminiに渡すトークンを減らすしくみ) ----
+   1) 質問に出てくる駅・路線・会社・府県などの名前を見つけ、関係する資料だけを数百〜千数百文字にまとめる
+   2) 経路と運賃は、このページの中で計算する(Geminiを使わない)
+   3) 資料+質問だけを GAS(chat.gs)経由で Gemini に送る。サイト全体のデータは送らない */
+(() => {
+  const fab = $('#chatFab'), box = $('#chat'), log = $('#chatLog'), form = $('#chatForm'), input = $('#chatQ'), sugg = $('#chatSugg');
+  if (!fab || !CONFIG.gasUrl) { if (fab) fab.hidden = true; return; }
+
+  const MAX_Q = 200;          // 質問の長さ
+  const BUDGET = 1500;        // Geminiに渡す資料の文字数の上限
+  const MIN_GAP_MS = 2500;    // 連続送信の間隔
+  const TRANSFER_COST_M = 100; // 乗換の重み(星陽マップと同じ)
+  const SUPER_RE = /一番|最も|もっとも|最大|最小|最高|最低|多い|少ない|広い|狭い|高い|低い|ランキング|上位|トップ|top|何位|順位|ベスト|ワースト/i;
+  const ROUTE_RE = /から|→|まで|経路|行き方|乗り換え|乗換|ルート|何分|所要|いくら|運賃|料金|距離|何km/;
+
+  const nz = s => kana(String(s ?? '').normalize('NFKC'));
+  const cid = (() => {
+    let v = store.get('seiyo-cid');
+    if (typeof v !== 'string' || v.length < 8) {
+      v = ((crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)) + '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+      store.set('seiyo-cid', v);
+    }
+    return v;
+  })();
+  let busy = false, lastAt = 0, prev = null, prevIds = [], graphP = null, fesP = null;
+  const memo = new Map();
+
+  /* ---------- 経路データ(chat-graph.json) ---------- */
+  function loadGraph() {
+    if (!graphP) graphP = (async () => {
+      const r = await fetch('./chat-graph.json');
+      if (!r.ok) throw new Error('graph ' + r.status);
+      const g = await r.json();
+      const idx = new Map(g.st.map((s, i) => [s[0], i]));
+      const adj = g.st.map(() => []);
+      g.ed.forEach(([a, b, d, sec, line]) => { adj[a].push({ to: b, d, sec, line }); adj[b].push({ to: a, d, sec, line }); });
+      const types = g.st.map(() => new Set());
+      g.sv.forEach(([, t, list]) => list.forEach(i => { if (t) types[i].add(t); }));
+      return { g, idx, adj, types };
+    })().catch(e => { graphP = null; throw e; });
+    return graphP;
+  }
+  const share = (a, b) => { if (!a || !b) return false; const s = new Set(a.split('/')); return b.split('/').some(x => s.has(x)); };
+  const meet = (a, b) => { const s = new Set(a.split('/')); return b.split('/').filter(x => s.has(x)).join('/'); };
+  const companyOf = line => { for (const c of String(line || '').split('/')) { const l = D.lines.find(x => x['ナンバリング'] === c); if (l) return l['会社']; } return ''; };
+
+  /** 距離(m)が最短の経路。路線が変わるたびに TRANSFER_COST_M を足す */
+  function findRoute(G, from, to) {
+    const key = (n, l) => n + '|' + l, best = new Map(), back = new Map(), open = [[0, from, '']];
+    best.set(key(from, ''), 0);
+    let goal = null;
+    while (open.length) {
+      let mi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[mi][0]) mi = i;
+      const [c, n, l] = open.splice(mi, 1)[0];
+      if (c > best.get(key(n, l))) continue;
+      if (n === to) { goal = key(n, l); break; }
+      for (const e of G.adj[n]) {
+        const nc = c + e.d + (l && !share(l, e.line) ? TRANSFER_COST_M : 0), k = key(e.to, e.line);
+        if (nc < (best.get(k) ?? Infinity)) { best.set(k, nc); back.set(k, { p: key(n, l), from: n, e }); open.push([nc, e.to, e.line]); }
+      }
+    }
+    if (!goal) return null;
+    const hops = [];
+    for (let k = goal; back.has(k); k = back.get(k).p) hops.unshift(back.get(k));
+    const legs = [];
+    hops.forEach(h => {
+      const cur = legs[legs.length - 1];
+      if (cur && share(cur.line, h.e.line)) { cur.line = meet(cur.line, h.e.line); cur.to = h.e.to; cur.m += h.e.d; cur.sec += h.e.sec; cur.n++; }
+      else legs.push({ line: h.e.line, from: h.from, to: h.e.to, m: h.e.d, sec: h.e.sec, n: 1 });
+    });
+    return legs;
+  }
+  /** 同じ会社が続く区間をひとまとめにして、会社ごとの運賃表で運賃を出す(星陽マップと同じ考え方) */
+  function rideFares(G, legs) {
+    const rides = [];
+    legs.forEach(l => {
+      const co = companyOf(l.line), cur = rides[rides.length - 1];
+      if (cur && cur.co === co && co) { cur.m += l.m; cur.sec += l.sec; cur.to = l.to; cur.lines.push(l.line); }
+      else rides.push({ co, from: l.from, to: l.to, m: l.m, sec: l.sec, lines: [l.line] });
+    });
+    rides.forEach(r => { r.km = Math.max(1, Math.ceil(Math.round(r.m) / 1000)); r.yen = r.co && r.km <= 100 ? fareAt(r.co, r.km) ?? null : null; });
+    return rides;
+  }
+  function routeAnswer(G, a, b) {
+    const legs = findRoute(G, a, b);
+    const A = G.g.st[a][0], B = G.g.st[b][0];
+    if (!legs) return { html: `<b>${esc(A)} → ${esc(B)}</b><br>路線がつながっていないため、経路が見つかりませんでした。`, text: `${A}から${B}への経路は見つからなかった` };
+    const rides = rideFares(G, legs), m = legs.reduce((s, l) => s + l.m, 0), sec = legs.reduce((s, l) => s + l.sec, 0) + (legs.length - 1) * 60;
+    const known = rides.every(r => r.yen != null), total = rides.reduce((s, r) => s + (r.yen || 0), 0), min = Math.max(1, Math.round(sec / 60));
+    const rows = rides.map(r => `<div class="leg"><b>${esc(G.g.st[r.from][0])} → ${esc(G.g.st[r.to][0])}</b><span>${esc(r.co || r.lines.join('/') || '会社不明')} ・ ${r.km}km ・ ${r.yen == null ? '運賃表なし' : fmt(r.yen) + ' CP'}</span></div>`).join('');
+    const sum = `約${min}分 ・ 乗換${legs.length - 1}回 ・ ${(m / 1000).toFixed(1)}km`;
+    return {
+      html: `<b>${esc(A)} → ${esc(B)}</b><br>${sum}${known ? ` ・ 運賃の目安 <b>${fmt(total)} CP</b>` : ''}${rows}<small>距離が最短の経路で、運賃は会社ごとの運賃表の合計です(乗継割引や特急料金は含みません)。実際の運賃は<a href="#rail/fare" data-chat-go="rail/fare">運賃シミュレーター</a>や星陽マップでご確認ください。</small>`,
+      text: `${A}→${B} ${sum}${known ? ` 運賃目安${total}CP` : ''}`
+    };
+  }
+
+  /* ---------- 資料づくり ---------- */
+  const T = {  // 資料に入れる種類ごとの上限(件数)
+    station: 3, line: 2, company: 2, pref: 3, block: 2, corp: 2, shop: 2, mod: 2
+  };
+  function buildDocs() {
+    const docs = [], man = v => (v / 1e4).toLocaleString('ja-JP', { maximumFractionDigits: 0 });
+    const add = (type, name, keys, text) => docs.push({ type, name, text, keys: [...new Set(keys.filter(Boolean).map(nz).filter(k => k.length >= 2))] });
+    D.stations.forEach(s => add('station', s.n, [s.n, s.r && s.r.length >= 3 ? s.r : '', ...stCodes(s).filter(c => c.length >= 3)],
+      `駅 ${s.n}(${s.r || ''}) ${s.p || ''} ${s.g ?? '—'}級 ${s.st || ''} 利用者数${fmt(s.u)}人 読み定数${s.k ?? '—'} 駅番号${stCodes(s).join('/')} 会社:${s.c || ''}${s.a ? ' 属性:' + s.a : ''}`.replace(/ +/g, ' ')));
+    lineGroups.forEach(g => {
+      const names = stationsOfLine(g).map(x => x.s.n), len = g.segs.map(s => s['路線延長']).filter(Boolean)[0];
+      add('line', g.name, [g.name, g.code.replace(/-$/, '') + '線'],
+        `路線 ${g.name}(${g.code}) 会社:${g.cos.join('・')}${len ? ' 延長' + len + 'km' : ''} 駅${names.length}: ${names.join('→')}`);
+    });
+    D.comp.filter(c => c.n).forEach(c => add('company', c.n, [c.n, c.r],
+      `会社 ${c.n}(${c.t || ''}) 売上${c.rev ?? '—'}億CP 利益${c.pf ?? '—'}億CP 営業係数${c.cf ?? '—'} 設立${c.since ? String(c.since).slice(0, 10) : '—'} 駅${compStationCount(c.n)}`));
+    D.pref.forEach(p => add('pref', p.n, [p.n, p.r, p.cap && p.cap.length >= 2 ? p.cap : ''],
+      `府県 ${p.n}(${p.r || ''}) ブロック${p.b ?? '—'} 人口${fmt(p.pop)}人(${prefRank[p.n]}位) 面積${p.area ?? '—'}km² 県庁所在地${p.cap || '—'}${p.k != null ? ' 読み定数' + p.k : ''}${p.f ? ' 特徴:' + p.f : ''}`));
+    D.blocks.forEach(([n, s]) => add('block', 'ブロック' + n, ['ブロック' + n, 'block' + n],
+      `ブロック${n} 制作状況:${s} 府県:${D.pref.filter(p => p.b === n).map(p => p.n).join('・') || '—'}`));
+    (D.corp || []).forEach(c => add('corp', c.n, [c.n, c.r], `企業 ${c.n}(${c.t || ''}) 売上${c.rev ?? '—'}億CP 利益${c.pf ?? '—'}億CP${c.since && /^\d{4}-/.test(c.since) ? ' 設立' + c.since : ''}`));
+    (D.shops || []).forEach(s => add('shop', s.n, [s.n, s.r], `店舗 ${s.n} ${s.t || ''} 本店:${s.st || '—'}駅`));
+    add('mod', 'Splat Station', ['splat station', 'すぷらっとすてーしょん'], 'Splat Station: インクバトルをMinecraftで楽しめるコンテンツMod。ブキ、サブ・スペシャルウェポン、チーム対戦、ステージギミック。');
+    add('mod', 'Daily Pass', ['daily pass', '一日乗車券', 'でいりーぱす'], 'Daily Pass(一日乗車券): 乗車券・運賃・乗車記録を広げるMod。乗車距離に応じたレベル、称号、ガチャ、エンブレム・衣装、乗り鉄フェス。');
+    return docs;
+  }
+
+  const topics = () => [
+    [/参加|入り方|入れ方|ダウンロード|アップデーター|導入|始め方|mod|遊び方/i,
+      `参加方法: 「星陽アップデーター」${$('#jarVer')?.textContent || ''}を導入する。対応環境: Minecraft Java Edition 1.19.2 / Fabric Loader 0.14.25以降 / Java 17以降。手順: ①Fabricの起動構成を作る ②jarをmodsフォルダーに入れる(古いアップデーターは入れ替え) ③初回の設定画面に、運営から案内されたmanifest.jsonのURLを貼る ④「取得してゲームを終了」後、ランチャーから起動し直す。相談は公式Discordで受け付けている。`],
+    [/マップ|地図/, '星陽マップ: 路線と道路を見られる地図アプリ(ブラウザ/Windows/Mac)。駅・路線・座標の検索、運賃つきの経路検索、時刻表と走行中の列車の表示ができる。https://seiyo-project.github.io/seiyo_map/'],
+    [/等級|何級|ランク/, () => '等級の基準: ' + D.grades.map(([g, t]) => `${g}級=${t}`).join(' / ')],
+    [/整備度|\bST\b|ST-/i, '整備度(ST): ST-A1〜A7はホーム・屋根・駅舎・改札までの導線など駅施設を整える段階。ST-B1・B2は道路や建物など周辺開発の段階。ST-B3以降は周辺開発の累計ポイントと駅ナカ店舗で上がる。'],
+    [/称号|ガチャ|レア度|レジェンダリー|ミシック/, () => (D.titles || []).length ? '高レア称号: ' + D.titles.map(t => `${t.a}${t.b}(${t.rare}、${t.cond || (t.gacha ? 'ガチャ' : '—')})`).join(' / ') : ''],
+    [/読み定数/, '読み定数: 駅名に使われている漢字や読みの難しさの目安。'],
+    [/営業係数/, '営業係数: 100円(CP)の収入を得るのにかかる費用の目安。100を下回ると黒字。'],
+  ];
+
+  const metrics = () => {
+    const stations = D.stations, top = (arr, f, fm, n = 5) => arr.slice().sort((a, b) => f(b) - f(a)).slice(0, n).map(fm).join('、');
+    const dens = p => p.area ? p.pop / p.area : 0, man = v => (v / 1e4).toLocaleString('ja-JP', { maximumFractionDigits: 0 });
+    const allCo = [...D.comp.filter(c => c.n && c.rev), ...(D.corp || []).filter(c => c.rev)];
+    return [
+      [/利用者|乗降|混/, `駅の利用者数TOP5: ${top(stations, s => s.u, s => `${s.n}${fmt(s.u)}人`)}`],
+      [/読み定数|難読|読みにく|読みが難/, `読み定数TOP5: ${top(stations.filter(s => s.k != null), s => s.k, s => `${s.n}${s.k}`)}`],
+      [/人口/, `府県の人口TOP5: ${top(D.pref, p => p.pop, p => `${p.n}${man(p.pop)}万人`)}`],
+      [/面積|広い|狭い/, `府県の面積TOP5: ${top(D.pref.filter(p => p.area), p => p.area, p => `${p.n}${fmt(Math.round(p.area))}km²`)}`],
+      [/密度/, `人口密度TOP5: ${top(D.pref.filter(p => p.area), dens, p => `${p.n}${fmt(Math.round(dens(p)))}人/km²`)}`],
+      [/売上|儲|もうか/, `売上TOP5(億CP): ${top(allCo, c => c.rev, c => `${c.n}${fmt(c.rev)}`)}`],
+      [/利益|黒字|赤字/, `利益TOP5(億CP): ${top(allCo.filter(c => c.pf != null), c => c.pf, c => `${c.n}${fmt(c.pf)}`)}`],
+      [/営業係数|効率/, `営業係数が低い順TOP5: ${D.comp.filter(c => c.n && c.cf > 0).sort((a, b) => a.cf - b.cf).slice(0, 5).map(c => `${c.n}${c.cf}`).join('、')}`],
+      [/駅数|駅が多|駅の数|駅を持/, `駅数TOP5: ${top(D.comp.filter(c => c.n), c => compStationCount(c.n), c => `${c.n}${compStationCount(c.n)}駅`)}`],
+    ];
+  };
+
+  function festivalText() {
+    if (!fesP) fesP = fetch('./noritetsu_fes.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    return fesP.then(f => {
+      if (!f) return '';
+      const unit = d => d.metric === 'alight' ? '駅' : 'km';
+      return `${f.name || '乗り鉄フェス'}: ${festivalDate(f.period)}(${festivalStatus(f.period)})。` +
+        (f.divisions || []).map(d => `${d.name}: ${(d.tiers || []).map(t => `${t.min}${unit(d)}以上=${rewardText(t.reward)}`).join(' / ')}`).join('。') +
+        (f.minAlightKm > 0 ? `。1回${f.minAlightKm}km以上の乗車が集計対象` : '') +
+        (f.ranking?.participation ? `。参加報酬:${rewardText(f.ranking.participation)}` : '') +
+        (f.ranking?.ranks?.length ? `。順位報酬:${f.ranking.ranks.map(r => `${r.rank}位${rewardText(r.reward)}`).join('/')}` : '');
+    });
+  }
+
+  /** 質問から、関係する資料だけを集める */
+  function retrieve(q, docs) {
+    const n = nz(q), byKey = new Map();
+    docs.forEach(d => d.keys.forEach(k => { if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(d); }));
+    let masked = n; const hits = [];
+    [...byKey.keys()].sort((a, b) => b.length - a.length).forEach(k => {      // 長い名前から探し、見つけた部分は伏せる
+      const i = masked.indexOf(k); if (i < 0) return;
+      masked = masked.slice(0, i) + '\u0000'.repeat(k.length) + masked.slice(i + k.length);
+      byKey.get(k).forEach(d => { if (!hits.some(h => h.doc === d)) hits.push({ doc: d, pos: i }); });
+    });
+    return hits;
+  }
+
+  async function makeContext(q, docs, hits) {
+    const used = {}, picked = [];
+    const take = h => { used[h.doc.type] = (used[h.doc.type] || 0) + 1; if (used[h.doc.type] <= (T[h.doc.type] || 2)) picked.push(h.doc); };
+    hits.forEach(take);
+    const parts = picked.map(d => d.text);
+    // 停車種別は、聞かれたときだけ経路データから足す
+    if (/停車|種別|急行|特急|各停|快速|止ま/.test(q) && picked.some(d => d.type === 'station')) {
+      try {
+        const G = await loadGraph();
+        picked.forEach((d, i) => { if (d.type === 'station' && G.idx.has(d.name)) { const t = [...G.types[G.idx.get(d.name)]]; if (t.length) parts[i] += ` 停車する列車種別:${t.slice(0, 8).join('・')}`; } });
+      } catch (_) { /* 経路データがなくても続ける */ }
+    }
+    topics().forEach(([re, t]) => { if (re.test(q)) { const s = typeof t === 'function' ? t() : t; if (s) parts.push(s); } });
+    if (/フェス|イベント|報酬|コイン/.test(q)) { const s = await festivalText(); if (s) parts.push(s); }
+    if (SUPER_RE.test(q)) metrics().forEach(([re, s]) => { if (re.test(q)) parts.push(s); });
+    if (/運賃|料金|いくら|値段/.test(q)) {
+      const cos = picked.filter(d => d.type === 'company').map(d => d.name);
+      if (cos.length) cos.forEach(co => { const f = D.fare[co]; if (f) parts.push(`運賃表 ${co}: ` + [1, 3, 5, 10, 20, 30, 50, 100].map(k => `${k}km=${f[k - 1] ?? '—'}`).join(' ') + (D.ltd[co] ? ` / 特急料金 ` + [10, 50, 100].map(k => `${k}km=${D.ltd[co][k - 1] ?? '—'}`).join(' ') : '')); });
+      else parts.push('10km乗ったときの運賃(CP): ' + Object.entries(D.fare).map(([co, f]) => `${co}${f[9] ?? '—'}`).join('、'));
+    }
+    // 話の続き(「そこの人口は?」など): 名前も話題も出てこない短い質問は、直前の話題を引き継ぐ
+    if (!parts.length && prevIds.length && (q.length <= 12 || /そこ|ここ|それ|この|その|同じ|では|じゃあ|他に/.test(q))) {
+      docs.filter(d => prevIds.includes(d.type + ':' + d.name)).slice(0, 2).forEach(d => { picked.push(d); parts.push(d.text); });
+    }
+    parts.push(`全体: 駅${D.stations.length} 路線${lineGroups.length} 鉄道会社${D.comp.filter(c => c.n).length} 府県${D.pref.length} 制作ブロック${D.blocks.length}(完成${D.blocks.filter(b => b[1] === '完成').length})`);
+    let ctx = '';
+    for (const p of parts) { if ((ctx + p).length + 1 > BUDGET) { if (!ctx) ctx = p.slice(0, BUDGET); break; } ctx += (ctx ? '\n' : '') + p; }
+    return { ctx, ids: picked.map(d => d.type + ':' + d.name) };
+  }
+
+  /* ---------- 質問に答える ---------- */
+  async function answer(q) {
+    const docs = buildDocs(), hits = retrieve(q, docs);
+    const stations = hits.filter(h => h.doc.type === 'station').sort((a, b) => a.pos - b.pos);
+    if (stations.length >= 2 && ROUTE_RE.test(q) && stations[0].doc.name !== stations[1].doc.name) {   // 経路・運賃はここで計算(トークン0)
+      try {
+        const G = await loadGraph(), a = G.idx.get(stations[0].doc.name), b = G.idx.get(stations[1].doc.name);
+        if (a != null && b != null) { prevIds = stations.slice(0, 2).map(h => 'station:' + h.doc.name); return routeAnswer(G, a, b); }
+      } catch (_) { /* 経路データが読めなければ、通常の回答へ */ }
+    }
+    const { ctx, ids } = await makeContext(q, docs, hits);
+    const mk = ctx + '\u0001' + q + '\u0001' + (prev ? prev.q : '');
+    if (memo.has(mk)) { prevIds = ids; return memo.get(mk); }
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+    let j;
+    try {
+      const res = await fetch(CONFIG.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'chat', cid, q, ctx, prev }), signal: ctl.signal });
+      j = await res.json();
+    } finally { clearTimeout(timer); }
+    if (!j || !j.ok) return { error: (j && j.error) || 'AIに接続できませんでした。時間をおいてお試しください' };
+    const r = { text: j.text }; memo.set(mk, r); prevIds = ids;
+    return r;
+  }
+
+  /* ---------- 画面 ---------- */
+  const add = (cls, html) => { const d = document.createElement('div'); d.className = 'cm ' + cls; d.innerHTML = html; log.append(d); log.scrollTop = log.scrollHeight; return d; };
+  const plain = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  async function send(q) {
+    q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, MAX_Q);
+    if (!q || busy) return;
+    if (Date.now() - lastAt < MIN_GAP_MS) { add('a err', '少し間をおいてから送ってください。'); return; }
+    lastAt = Date.now(); busy = true; input.value = ''; sugg.hidden = true;
+    add('u', esc(q));
+    const wait = add('a', '<span class="dots" aria-label="考えています">…</span>');
+    try {
+      const r = await answer(q);
+      if (r.error) { wait.classList.add('err'); wait.textContent = r.error; }
+      else { wait.innerHTML = r.html || plain(r.text); prev = { q, a: (r.text || '').slice(0, 160) }; }
+    } catch (e) {
+      console.warn(e); wait.classList.add('err'); wait.textContent = e.name === 'AbortError' ? '応答に時間がかかりすぎました。もう一度お試しください' : 'うまく処理できませんでした。時間をおいてお試しください';
+    } finally { busy = false; log.scrollTop = log.scrollHeight; input.focus(); }
+  }
+  function reset() {
+    log.innerHTML = ''; prev = null; prevIds = []; sugg.hidden = false;
+    add('a', 'こんにちは。星陽ワールドの駅・路線・運賃・会社・府県・イベントについて、サイトのデータをもとにお答えします。');
+  }
+  const SUGG = ['白木から舞が丘までの運賃は?', '人口が一番多い府県は?', '長急電鉄の売上と営業係数は?', '乗り鉄フェスの報酬を教えて', '参加するにはどうすればいい?'];
+  sugg.innerHTML = SUGG.map(s => `<button class="chip" type="button">${esc(s)}</button>`).join('');
+  sugg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) send(b.textContent); });
+  form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
+  log.addEventListener('click', e => { const a = e.target.closest('[data-chat-go]'); if (a) { e.preventDefault(); close(); goTab(a.dataset.chatGo); } });
+  function open() { box.hidden = false; fab.hidden = true; fab.setAttribute('aria-expanded', 'true'); if (!log.children.length) reset(); input.focus(); }
+  function close() { box.hidden = true; fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); fab.focus(); }
+  fab.addEventListener('click', open);
+  $('#chatClose').addEventListener('click', close);
+  $('#chatNew').addEventListener('click', reset);
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  window.seiyoChat = { open, buildDocs, retrieve, makeContext, answer };   // 確認用
 })();
 
 /* ---- 星空 ---- */
